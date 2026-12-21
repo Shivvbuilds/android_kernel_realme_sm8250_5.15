@@ -3978,6 +3978,12 @@ static int sde_kms_cont_splash_config(struct msm_kms *kms,
 	if (cold_takeover && !state && !sde_in_trusted_vm(sde_kms)) {
 		splash_display = &sde_kms->splash_data.splash_display[0];
 		if (sde_kms->dsi_display_count == 1 &&
+		    sde_kms->dsi_displays[0] &&
+		    ((struct dsi_display *)sde_kms->dsi_displays[0])->panel &&
+		    strstr(((struct dsi_display *)sde_kms->dsi_displays[0])->panel->name, "ams662zs01") &&
+		    !sde_kms_cold_takeover(sde_kms)) {
+			pr_info("sm8250_splash: cold takeover enabled for ams662zs01\n");
+		} else if (sde_kms->dsi_display_count == 1 &&
 		    sde_kms->splash_data.num_splash_displays == 1 &&
 		    splash_display->cont_splash_enabled && splash_display->splash) {
 			pr_info("sm8250_splash: adopt active splash ctl=%u lm=%u dsc=%u base=0x%lx size=0x%x\n",
