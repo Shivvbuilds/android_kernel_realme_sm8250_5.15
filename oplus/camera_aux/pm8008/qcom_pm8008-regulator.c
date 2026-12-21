@@ -27,7 +27,7 @@
 	pr_debug("%s: " message, (reg)->rdesc.name, ##__VA_ARGS__)
 
 #define STARTUP_DELAY_USEC		20
-#define VSET_STEP_MV			8
+#define VSET_STEP_MV			1
 #define VSET_STEP_UV			(VSET_STEP_MV * 1000)
 
 #define MISC_BASE			0x900
@@ -498,6 +498,10 @@ static int pm8008_write_voltage(struct pm8008_regulator *pm8008_reg, int min_uv,
 	/* The selector step is 8 mV; the hardware VSET encoding is in mV. */
 	set_uv = roundup(min_uv, VSET_STEP_UV);
 	nominal_uv = pm8008_vset_to_nominal(pm8008_reg, set_uv);
+	if (nominal_uv > max_uv) {
+		set_uv = min_uv;
+		nominal_uv = pm8008_vset_to_nominal(pm8008_reg, set_uv);
+	}
 	if (nominal_uv < min_uv || nominal_uv > max_uv) {
 		pm8008_err(pm8008_reg, "no VSET point in requested range\n");
 		return -EINVAL;

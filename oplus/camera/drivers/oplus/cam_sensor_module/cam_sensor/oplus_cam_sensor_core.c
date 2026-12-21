@@ -779,9 +779,25 @@ static u32 cam_legacy_read_chipid(struct cam_sensor_ctrl_t *s_ctrl)
 		return rc ? 0 : ((high & 0xff) << 8) | (low & 0xff);
 	}
 
-	/* Stock 4.19 reads the full 16-bit IMX615/616 ID at the probe address. */
-	if (slave->sensor_id == 0x0615 || slave->sensor_id == 0x0616)
+	/* Stock 4.19 reads the full 16-bit ID for 16-bit sensor IDs (IMX471/615/616). */
+	if (slave->sensor_id > 0xff)
 		data_type = CAMERA_SENSOR_I2C_TYPE_WORD;
+
+	if (slave->sensor_id == 0x6b64 || slave->sensor_id == 0x5a64) {
+		u32 ee_vcmid = 0;
+
+		if (io->master_type != CCI_MASTER || !io->cci_client)
+			return 0;
+		eeprom = *io->cci_client;
+		eeprom.sid = 0xa0 >> 1;
+		rc = cam_cci_i2c_read(&eeprom, 0x0a, &ee_vcmid,
+			CAMERA_SENSOR_I2C_TYPE_WORD,
+			CAMERA_SENSOR_I2C_TYPE_BYTE, false);
+		CAM_WARN(CAM_SENSOR, "OV64B read eeprom vcm id is 0x%x", ee_vcmid);
+		if (rc)
+			return 0;
+		return (ee_vcmid == 0xea) ? 0x5a64 : 0x6b64;
+	}
 
 	rc = camera_io_dev_read(io, slave->sensor_id_reg_addr, &chipid,
 		s_ctrl->sensor_probe_addr_type, data_type, false);

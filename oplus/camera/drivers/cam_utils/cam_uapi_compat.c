@@ -37,9 +37,11 @@ int cam_uapi_init(void)
 	root = of_find_node_by_path("/");
 	if (project == 20061 || project == 20062 ||
 	    project == 21615 || project == 21619 ||
+	    project == 21623 || project == 21732 || project == 21733 ||
 	    of_machine_is_compatible("oppo,pedm00") ||
 	    of_machine_is_compatible("realme,rmx3366") ||
 	    of_machine_is_compatible("realme,bitra") ||
+	    of_machine_is_compatible("realme,rmx3371") ||
 	    (root && !of_property_read_string(root, "model", &model) &&
 	     (strstr(model, "PEDM00") || strstr(model, "Find X3") ||
 	      strstr(model, "RMX3366") || strstr(model, "RMX3370"))))
