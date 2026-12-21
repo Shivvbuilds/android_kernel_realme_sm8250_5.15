@@ -546,7 +546,7 @@ def write_cmdline(header: bytearray, cmdline: str) -> None:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--board", required=True, choices=("findx3", "kebab"))
+    ap.add_argument("--board", required=True, choices=("findx3", "kebab", "spartan"))
     ap.add_argument("--stock-summary", required=True, type=Path)
     ap.add_argument("--migration-report", "--dtb-report", dest="migration_report",
                     required=True, type=Path,

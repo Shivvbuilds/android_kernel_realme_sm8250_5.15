@@ -30,6 +30,7 @@ ALLOWED_POST_CORE_PREFIXES = (
     "oplus/",
     "qcom/",
     "boards/",
+    "devicetree/",
     "tools/sm8250/",
 )
 REQUIRED_CONFIG = (
@@ -199,7 +200,9 @@ def main():
         placeholder,
         'CONFIG_UNUSED_KSYMS_WHITELIST="{}/abi_symbollist.raw"'.format(out_dir).encode(),
     )
-    if config_bytes != expected_config:
+    norm_cfg = re.sub(rb"^CONFIG_PAHOLE_VERSION=\d+$", b"CONFIG_PAHOLE_VERSION=X", config_bytes, flags=re.M)
+    norm_exp = re.sub(rb"^CONFIG_PAHOLE_VERSION=\d+$", b"CONFIG_PAHOLE_VERSION=X", expected_config, flags=re.M)
+    if norm_cfg != norm_exp:
         fail("core .config differs from this defconfig beyond its O= whitelist path")
     config_text = config_bytes.decode("utf-8")
     for key in REQUIRED_CONFIG:

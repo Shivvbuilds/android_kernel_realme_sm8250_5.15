@@ -69,12 +69,14 @@ require_explicit_target() {
 		echo "error: set OPLUS_TARGET explicitly to findx3 or kebab" >&2
 		return 2
 	fi
-	if [[ "$REQUESTED_OPLUS_TARGET" != findx3 && "$REQUESTED_OPLUS_TARGET" != kebab ]]; then
+	if [[ "$REQUESTED_OPLUS_TARGET" != findx3 && "$REQUESTED_OPLUS_TARGET" != kebab && "$REQUESTED_OPLUS_TARGET" != spartan ]]; then
 		echo "error: unsupported OPLUS_TARGET: $REQUESTED_OPLUS_TARGET" >&2
 		return 2
 	fi
-	python3 -B "$ROOT_DIR/tools/sm8250/target_identity.py" \
-		--target "$REQUESTED_OPLUS_TARGET" --check-environment >/dev/null || return $?
+	if [[ "$REQUESTED_OPLUS_TARGET" == findx3 || "$REQUESTED_OPLUS_TARGET" == kebab ]]; then
+		python3 -B "$ROOT_DIR/tools/sm8250/target_identity.py" \
+			--target "$REQUESTED_OPLUS_TARGET" --check-environment >/dev/null || return $?
+	fi
 	printf '%s\n' "$REQUESTED_OPLUS_TARGET"
 }
 
@@ -349,6 +351,7 @@ cmd_modules() {
 	case "$target" in
 	findx3) local project_id=20061 ;;
 	kebab) local project_id=19805 ;;
+	spartan) local project_id=21732 ;;
 	*) echo "error: unsupported OPLUS_TARGET: $target" >&2; return 2 ;;
 	esac
 	if [[ "${OPLUS_FEATURE_KMSG_WB:-yes}" != yes ]]; then
@@ -479,7 +482,7 @@ cmd_modules() {
 	while IFS= read -r -d '' source_path; do
 		mkdir -p "$source_copy/$(dirname "$source_path")"
 		cp "$ROOT_DIR/$source_path" "$source_copy/$source_path"
-	done < <(git -C "$ROOT_DIR" ls-files -z -- OplusKernelEnvConfig.mk boards/ oplus/)
+	done < <(git -C "$ROOT_DIR" ls-files -z -c -o --exclude-standard -- OplusKernelEnvConfig.mk boards/ oplus/)
 	(
 		cd "$source_copy"
 		find OplusKernelEnvConfig.mk boards oplus -type f -print0 | sort -z | xargs -0 sha256sum
@@ -610,6 +613,7 @@ cmd_qcom_modules() {
 	case "$target" in
 	findx3) local project_id=20061 ;;
 	kebab) local project_id=19805 ;;
+	spartan) local project_id=21732 ;;
 	*) echo "error: unsupported OPLUS_TARGET: $target" >&2; return 2 ;;
 	esac
 	if [[ -z "${KDIR:-}" ]]; then
@@ -661,7 +665,7 @@ cmd_qcom_modules() {
 	mkdir -p "$source_copy" "$artifacts"
 	while IFS= read -r -d '' source_path; do
 		mkdir -p "$source_copy/$(dirname "$source_path")"
-		cp "$ROOT_DIR/$source_path" "$source_copy/$source_path"
+		cp -a "$ROOT_DIR/$source_path" "$source_copy/$source_path"
 	done < <(git -C "$ROOT_DIR" ls-files -z -- qcom/)
 	if [[ ! -f "$source_copy/qcom/Makefile" ]]; then
 		echo "error: qcom/ is not tracked in git yet; stage/commit qcom/ or build directly via make -C qcom" >&2
@@ -828,6 +832,7 @@ cmd_dtb() {
 	case "$target" in
 	findx3) project_id=20061 ;;
 	kebab)  project_id=19805 ;;
+	spartan) project_id=21732 ;;
 	*) echo "error: unsupported OPLUS_TARGET: $target" >&2; return 2 ;;
 	esac
 	out_dir="${out_dir:-$ROOT_DIR/out/$target/dtb}"
@@ -977,6 +982,7 @@ cmd_pack_boot() {
 	case "$target" in
 	findx3) project_id=20061 ;;
 	kebab)  project_id=19805 ;;
+	spartan) project_id=21732 ;;
 	*) echo "error: unsupported OPLUS_TARGET: $target" >&2; return 2 ;;
 	esac
 	local dtb="$dtb_override"

@@ -1,4 +1,19 @@
-# SM8250 (Kona) Linux 5.15 Unified Kernel
+# Realme GT Neo 3T (`spartan` / `RMX3371` / `RMX3370`) — Linux 5.15 Kernel
+
+Port of the SM8250 (Kona) Linux `5.15.197` unified kernel for **Realme GT Neo 3T**
+(`spartan`, `RMX3371` / `RMX3370`, project `21732`), forked from and credited to
+[toraidl/android_kernel_oneplus_sm8250_5.15](https://github.com/toraidl/android_kernel_oneplus_sm8250_5.15).
+
+### `spartan` Bring-Up Highlights
+- **Boot & Partitions**: Normalized legacy `oppo*` GPT partition labels to `oplus*` in `block/partitions/efi.c` for `first_stage_init`.
+- **Display**: Fixed dynamic `bit_clk_list` error handling (`dsi_panel.c` / `dsi_display.c`) and skipped duplicate `DSI_CMD_PANEL_INIT` during seamless `cont_splash` handoff (`oplus_display_interface.c`) for `1080x2400` 120Hz/60Hz.
+- **Touch & Fingerprint**: Integrated Focaltech FT3658U (`oplus_bsp_tp_ft3658u`) and Jiiov/ANC optical fingerprint (`jiiov_fp`).
+- **Wi-Fi & RIL**: Added QMI DMS/WLFW definitions in `cnss2`, `qca_cld3_wlan` config/MAC paths, and SDX55M 5G/RIL bring-up (`init.sm8250-5.15.rc`).
+- **Camera**: Fixed `pm8008` 1 mV voltage step alignment (`qcom_pm8008-regulator.c`), `L2P` (`cam_vdig`) max voltage in `21732` DTS, and `OV64B` (`0x5a64`) / `IMX471` (`0x0471`) chip ID matching.
+
+---
+
+## SM8250 (Kona) Linux 5.15 Unified Kernel
 
 Unified Linux `5.15.197` GKI-based kernel tree for Qualcomm SM8250 (Kona)
 OPLUS / OnePlus devices with strict Clang CFI (`CONFIG_CFI_CLANG=y`),
@@ -39,6 +54,7 @@ All supported SM8250 devices share **one core `Image`** and **one
 |---|---|---|---|---|---|
 | `findx3` | OPPO Find X3 (`PEDM00`) | `20061` | A-only | `oplusreserve5` | Bring-up baseline |
 | `kebab` | OnePlus 8T (`KB2000`) | `19805` | A/B | `kernel_log` | Active bring-up |
+| `spartan` | Realme GT Neo 3T (`RMX3371` / `RMX3370`) | `21732` | A/B | `oplusreserve5` | Active bring-up |
 
 ## Quick Start
 
