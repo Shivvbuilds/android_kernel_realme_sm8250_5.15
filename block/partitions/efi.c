@@ -666,6 +666,25 @@ static int find_valid_gpt(struct parsed_partitions *state, gpt_header **gpt,
         return 0;
 }
 
+static void oplus_normalize_gpt_volname(char *volname, size_t max_len)
+{
+	static const char *const suffixes[] = {
+		"dycnvbk", "stanvbk",
+		"reserve1", "reserve2", "reserve3", "reserve4", "reserve5",
+	};
+	size_t i;
+
+	if (strncmp(volname, "oppo", 4) != 0)
+		return;
+
+	for (i = 0; i < ARRAY_SIZE(suffixes); i++) {
+		if (!strcmp(volname + 4, suffixes[i])) {
+			scnprintf(volname, max_len, "oplus%s", suffixes[i]);
+			return;
+		}
+	}
+}
+
 /**
  * utf16_le_to_7bit(): Naively converts a UTF-16LE string to 7-bit ASCII characters
  * @in: input UTF-16LE string
@@ -748,6 +767,7 @@ int efi_partition(struct parsed_partitions *state)
 		label_max = min(ARRAY_SIZE(info->volname) - 1,
 				ARRAY_SIZE(ptes[i].partition_name));
 		utf16_le_to_7bit(ptes[i].partition_name, label_max, info->volname);
+		oplus_normalize_gpt_volname(info->volname, sizeof(info->volname));
 		state->parts[i + 1].has_info = true;
 	}
 	kfree(ptes);
