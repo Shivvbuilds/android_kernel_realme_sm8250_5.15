@@ -301,6 +301,12 @@ int oplus_panel_init(struct dsi_panel *panel)
 	if (!panel_need_init)
 		return 0;
 
+	if (panel->panel_initialized) {
+		LCD_INFO("Skip panel init dcs on seamless cont_splash handoff\n");
+		panel_need_init = false;
+		return 0;
+	}
+
 	LCD_INFO("Send panel init dcs\n");
 
 	mutex_lock(&panel->panel_lock);

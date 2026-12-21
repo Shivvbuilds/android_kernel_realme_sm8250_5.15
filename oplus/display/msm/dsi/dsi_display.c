@@ -7592,7 +7592,8 @@ static void _dsi_display_populate_bit_clks(struct dsi_display *display, int star
 		if (!src)
 			return;
 
-		if (!src->priv_info->bit_clk_list.count)
+		if (!src->priv_info || !src->priv_info->bit_clk_list.count ||
+		    !src->priv_info->bit_clk_list.rates)
 			continue;
 
 		src->timing.clk_rate_hz = src->priv_info->bit_clk_list.rates[0];
