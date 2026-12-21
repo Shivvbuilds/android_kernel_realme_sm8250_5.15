@@ -1,0 +1,13 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/* Realme GT Neo 3T (21732 / spartan) Linux 5.15 fixups */
+
+#include "../realme_common/kona-realme-515-fixups.dtsi"
+
+/ {
+	oplus,project-id = <21732>;
+};
+
+&L2P {
+	regulator-min-microvolt = <950000>;
+	regulator-max-microvolt = <1200000>;
+};

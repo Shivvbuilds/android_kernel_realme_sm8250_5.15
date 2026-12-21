@@ -1,0 +1,4 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/* Realme GT Neo 3T (21732 / 21623 / spartan) board deltas */
+
+#include "../21619/kona-21619.dtsi"
