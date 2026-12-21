@@ -10,6 +10,8 @@ ccflags-y += \
 	-DCONFIG_TOUCHPANEL_SYNAPTICS_TCM_ONCELL_MODULE \
 	-DCONFIG_TOUCHPANEL_SAMSUNG_MODULE \
 	-DCONFIG_TOUCHPANEL_SAMSUNG_S6SY792_MODULE \
+	-DCONFIG_TOUCHPANEL_FOCAL_MODULE \
+	-DCONFIG_TOUCHPANEL_FOCAL_FT3658U_MODULE \
 	-DOPLUS_FEATURE_TP_BASIC \
 	-DCONFIG_QCOM_PANEL_EVENT_NOTIFIER=1 \
 	-DOPLUS_FEATURE_DISPLAY
@@ -47,3 +49,12 @@ oplus_bsp_tp_sec_comnon-y := \
 obj-m += oplus_bsp_tp_s6sy792.o
 oplus_bsp_tp_s6sy792-y := \
 	Samsung/S6SY792/sec_drivers_s6sy792.o
+
+obj-m += oplus_bsp_tp_focal_common.o
+oplus_bsp_tp_focal_common-y := \
+	Focal/focal_common.o
+
+obj-m += oplus_bsp_tp_ft3658u.o
+oplus_bsp_tp_ft3658u-y := \
+	Focal/ft3658u/focal_drivers_ft3658u.o \
+	Focal/ft3658u/focal_test_ft3658u.o
