@@ -63,33 +63,33 @@ All supported SM8250 devices share **one core `Image`** and **one
 ./build.sh info
 
 # Inspect one target's identity & OPLUS_FEATURE_* configuration
-OPLUS_TARGET=kebab ./build.sh info
+OPLUS_TARGET=spartan ./build.sh info
 
 # Extract a pinned stock boot.img / dtbo.img pair locally (gitignored)
-OPLUS_TARGET=kebab ./build.sh extract-stock \
+OPLUS_TARGET=spartan ./build.sh extract-stock \
   --boot /path/to/boot.img \
   --dtbo /path/to/dtbo.img
 
 # Migrate only the selected DTB/DTBO from the verified stock summary
-OPLUS_TARGET=kebab DTC=/path/to/dtc FDTOVERLAY=/path/to/fdtoverlay \
+OPLUS_TARGET=spartan DTC=/path/to/dtc FDTOVERLAY=/path/to/fdtoverlay \
   ./build.sh dt-migrate
 
 # Check target, migrated DTB, kernel, and boot module locks without writing an image
-OPLUS_TARGET=kebab DTC=/path/to/dtc ./build.sh pack-boot \
+OPLUS_TARGET=spartan DTC=/path/to/dtc ./build.sh pack-boot \
   --stock-boot /path/to/boot.img \
-  --donor-boot /path/to/pinned-kebab-v61.img \
+  --kernel-image /path/to/Image \
   --module-root /path/to/lib/modules/5.15 \
-  --module-manifest /path/to/kebab-boot-manifest.json \
+  --module-manifest /path/to/spartan-boot-manifest.json \
   --validate-only
 
-# Or replace --donor-boot with --kernel-image /path/to/Image.
+# Or use --donor-boot with a pinned donor boot image.
 # Both modes require the same explicit module root and manifest.
 
 # Build the target's enabled OPLUS loadable modules against its verified core
-OPLUS_TARGET=kebab KDIR=/path/to/kernel-out ./build.sh modules
+OPLUS_TARGET=spartan KDIR=/path/to/kernel-out ./build.sh modules
 
 # Build all 84 Qualcomm SM8250 SoC DLKMs under qcom/ against the verified core
-OPLUS_TARGET=kebab KDIR=/path/to/kernel-out ./build.sh qcom-modules
+OPLUS_TARGET=spartan KDIR=/path/to/kernel-out ./build.sh qcom-modules
 
 # Check whether a source path is active or an uncompiled core-tree shadow file
 python3 -B tools/sm8250/module_provenance.py check \
