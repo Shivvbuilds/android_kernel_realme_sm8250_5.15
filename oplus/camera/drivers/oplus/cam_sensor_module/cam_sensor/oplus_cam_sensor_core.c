@@ -799,10 +799,23 @@ static u32 cam_legacy_read_chipid(struct cam_sensor_ctrl_t *s_ctrl)
 		return (ee_vcmid == 0xea) ? 0x5a64 : 0x6b64;
 	}
 
-	rc = camera_io_dev_read(io, slave->sensor_id_reg_addr, &chipid,
-		s_ctrl->sensor_probe_addr_type, data_type, false);
-	if (rc)
-		return 0;
+	{
+		int retry;
+
+		/*
+		 * Stock 4.19 always reads a 16-bit ID and retries up to 3 times
+		 * while it reads as zero (needed for IMX471 and macro 0x2b).
+		 */
+		for (retry = 0, chipid = 0; retry < 3 && !chipid; retry++) {
+			rc = camera_io_dev_read(io, slave->sensor_id_reg_addr, &chipid,
+				s_ctrl->sensor_probe_addr_type,
+				CAMERA_SENSOR_I2C_TYPE_WORD, false);
+			if (rc)
+				chipid = 0;
+		}
+		if (!chipid)
+			return 0;
+	}
 	if (slave->sensor_id != 0x766 && slave->sensor_id != 0x766e &&
 	    slave->sensor_id != 0x766f)
 		return chipid;
