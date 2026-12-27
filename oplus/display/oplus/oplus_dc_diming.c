@@ -547,6 +547,7 @@ int oplus_display_panel_set_dimlayer_enable(void *data)
 {
 	struct dsi_display *display = NULL;
 	struct drm_connector *dsi_connector = NULL;
+	struct drm_crtc *crtc = NULL;
 	uint32_t *dimlayer_enable = data;
 
 	display = get_main_display();
@@ -569,17 +570,20 @@ int oplus_display_panel_set_dimlayer_enable(void *data)
 		if (!dsi_connector || !dsi_connector->state || !dsi_connector->state->crtc) {
 			LCD_ERR("display not ready\n");
 		} else {
-			err = drm_crtc_vblank_get(dsi_connector->state->crtc);
+			crtc = dsi_connector->state->crtc;
+			err = drm_crtc_vblank_get(crtc);
 			if (err) {
 				LCD_ERR("failed to get crtc vblank, error=%d\n", err);
-			} else {
-				/* do vblank put after 7 frames */
-				oplus_datadimming_vblank_count = 7;
-				atomic_inc(&oplus_datadimming_vblank_ref);
+				crtc = NULL;
 			}
 		}
 
 		usleep_range(17000, 17100);
+
+		/* nothing else drops it, and a held vblank keeps the display powered */
+		if (crtc)
+			drm_crtc_vblank_put(crtc);
+
 		if (!strcmp(display->panel->oplus_priv.vendor_name, "ANA6706")) {
 			oplus_dimlayer_bl_enable = enable;
 		} else {
