@@ -4023,8 +4023,8 @@ static void cfi_init(struct module *mod);
  * Allocate and load the module: note that size of section 0 is always
  * zero, and we rely on this for optional sections.
  */
-static int load_module(struct load_info *info, const char __user *uargs,
-		       int flags)
+static int __load_module(struct load_info *info, const char __user *uargs,
+			 const char *kargs, int flags)
 {
 	struct module *mod;
 	long err = 0;
@@ -4154,7 +4154,13 @@ static int load_module(struct load_info *info, const char __user *uargs,
 	cfi_init(mod);
 
 	/* Now copy in args */
-	mod->args = strndup_user(uargs, ~0UL >> 1);
+	if (kargs) {
+		mod->args = kstrdup(kargs, GFP_KERNEL);
+		if (!mod->args)
+			mod->args = ERR_PTR(-ENOMEM);
+	} else {
+		mod->args = strndup_user(uargs, ~0UL >> 1);
+	}
 	if (IS_ERR(mod->args)) {
 		err = PTR_ERR(mod->args);
 		goto free_arch_cleanup;
@@ -4252,6 +4258,22 @@ static int load_module(struct load_info *info, const char __user *uargs,
  free_copy:
 	free_copy(info);
 	return err;
+}
+
+static int load_module(struct load_info *info, const char __user *uargs,
+		       int flags)
+{
+	return __load_module(info, uargs, NULL, flags);
+}
+
+int kernel_load_module_buf(void *buf, unsigned long len, const char *args)
+{
+	struct load_info info = {
+		.hdr = buf,
+		.len = len,
+	};
+
+	return __load_module(&info, NULL, args ? args : "", 0);
 }
 
 SYSCALL_DEFINE3(init_module, void __user *, umod,
